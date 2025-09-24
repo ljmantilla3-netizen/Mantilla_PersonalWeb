@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChatGPT Clone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    margin:0;
+    font-family:'Inter', sans-serif;
+    background:#8799b5;
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width:260px;
+    height:100%;
+    background:linear-gradient(180deg,#4a4f69,#23272f);
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    position:fixed;
+    top:0;
+    left:0;
+    transform:translateX(0);
+    transition:transform 0.35s ease-in-out;
+    box-shadow:12px 0 12px rgba(0,0,0,0.1);
+    border-radius: 0px; 
+    z-index:1000;
+  }
+  .sidebar .menu {padding:100px 0 0 0; flex:1;}
+  .sidebar .menu ul {list-style:none; padding:0; margin:0;}
+  .sidebar .menu li {
+    padding:14px 28px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    border-radius:0px;
+    transition: all 0.3s ease;
+    font-weight:500;
+  }
+  .sidebar .menu li:hover, .sidebar .menu li.active {
+    background:rgba(255,255,255,0.1);
+    transform:translateX(6px);
+  }
+  .sidebar .menu li i {margin-right:16px; font-size:18px;}
+
+  /* Profile */
+  .profile-section {
+    padding:20px 28px;
+    border-top:1px solid rgba(255,255,255,0.2);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+    cursor:pointer;
+    transition:background 0.2s;
+  }
+  .profile-section:hover {background:rgba(255,255,255,0.05);}
+  .profile-section img {
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    margin-bottom:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.2);
+  }
+  .profile-section .profile-info {
+    text-align: left;
+    margin-bottom:8px;
+  }
+  .profile-section .profile-info span {display:block; font-weight:bold; font-size:14px;}
+  .profile-section .profile-info small {color:#cfd3dc; font-size:12px;}
+
+  .profile-dropdown {
+    position:absolute;
+    bottom:70px;
+    right:20px;
+    width:180px;
+    background:#2f3340;
+    border-radius:0px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+    display:none;
+    flex-direction:column;
+    animation:fadeIn 0.2s ease;
+  }
+  .profile-dropdown button {
+    padding:12px 16px;
+    border:none;
+    background:transparent;
+    color:#fff;
+    text-align:left;
+    font-size:14px;
+    cursor:pointer;
+    transition:background 0.2s;
+  }
+  .profile-dropdown button:hover {background:#444963;}
+
+  /* Main chat area */
+  .main {
+    flex:1;
+    margin-left:260px;
+    display:flex;
+    flex-direction:column;
+    background:#fff;
+    transition:margin-left 0.35s ease-in-out;
+  }
+  .chat-nav {
+    padding:24px;
+    font-size:1.3em;
+    font-weight:600;
+    background:#743f3f;
+    border-bottom:1px solid #e2e6ea;
+    position:sticky;
+    top:0;
+    z-index:10;
+  }
+  .chat-body {
+    flex:1;
+    padding:24px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    background:#f9fafc;
+  }
+  .chat-message {
+    max-width:70%;
+    padding:14px 18px;
+    border-radius:16px;
+    line-height:1.5;
+    position:relative;
+    animation:fadeIn 0.3s ease;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    word-wrap:break-word;
+  }
+  .chat-message.user {background:#d1e7ff; align-self:flex-end; border-bottom-right-radius:4px;}
+  .chat-message.bot {background:#f0f0f0; align-self:flex-start; border-bottom-left-radius:4px;}
+
+  .typing-indicator {display:flex; gap:6px; align-self:flex-start; margin-left:10px;}
+  .typing-indicator span {width:10px; height:10px; background:#999; border-radius:50%; display:inline-block; animation:blink 1.2s infinite;}
+  .typing-indicator span:nth-child(2) {animation-delay:0.2s;}
+  .typing-indicator span:nth-child(3) {animation-delay:0.4s;}
+
+  /* Chat input */
+  .chat-input-section {
+    padding:16px 24px;
+    border-top:1px solid #e2e6ea;
+    display:flex;
+    gap:12px;
+    background:#fff;
+  }
+  .chat-input-section input {
+    flex:1;
+    padding:14px;
+    border-radius:12px;
+    border:1px solid #ccc;
+    font-size:1em;
+    outline:none;
+    transition:border 0.2s;
+  }
+  .chat-input-section input:focus {border-color:#4a90e2;}
+  .chat-input-section button {
+    padding:12px 24px;
+    border-radius:12px;
+    border:none;
+    background:#4a90e2;
+    color:#fff;
+    font-weight:600;
+    cursor:pointer;
+    transition:background 0.2s;
+  }
+  .chat-input-section button:hover {background:#357ab8;}
+
+  #sidebarToggle {
+    position:fixed;
+    top:20px;
+    left:20px;
+    z-index:1101;
+    background:#4a90e2;
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:8px 12px;
+    cursor:pointer;
+    font-size:18px;
+    box-shadow:0 2px 8px rgba(0,0,0,0.12);
+    transition:left 0.3s;
+  }
+
+  /* Modal */
+  .modal {display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:2000;}
+  .modal-content {
+    background:#fff;
+    padding:25px 20px;
+    border-radius:14px;
+    text-align:center;
+    width:340px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.25);
+    transform:scale(0.8);
+    opacity:0;
+    animation:popIn 0.25s forwards;
+  }
+  .modal-content h3 {margin:0 0 20px; font-size:1.25em; color:#333;}
+  .modal-buttons {display:flex; justify-content:space-around;}
+  .modal-buttons button {
+    padding:10px 22px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    transition:all 0.2s;
+  }
+  .yes-btn {background:#4a90e2; color:#fff;}
+  .yes-btn:hover {background:#357ab8;}
+  .cancel-btn {background:#ccc; color:#333;}
+  .cancel-btn:hover {background:#bbb;}
+
+  /* Library topic cards */
+  .topic-card {
+    padding:12px 16px;
+    margin:6px 0;
+    background:#fff;
+    border-radius:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.08);
+    cursor:pointer;
+    transition:all 0.2s ease;
+  }
+  .topic-card:hover {
+    background:#e6f7ff;
+    transform:translateX(5px);
+    box-shadow:0 4px 8px rgba(0,0,0,0.12);
+  }
+
+  /* Animations */
+  @keyframes blink {0%,80%,100% {opacity:0.2;} 40% {opacity:1;}}
+  @keyframes fadeIn {from {opacity:0; transform:translateY(8px);} to {opacity:1; transform:translateY(0);} }
+  @keyframes popIn {to {transform:scale(1); opacity:1;}}
+  @media(max-width:700px){ .sidebar{transform:translateX(-260px);} .main{margin-left:0;} }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+</head>
+<body>
+<!-- Sidebar toggle -->
+<button id="sidebarToggle"><i class="fa fa-bars"></i></button>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <nav class="menu">
+    <ul>
+      <li class="active" data-section="newchat"><i class="fa fa-plus"></i>New Chat</li>
+      <li data-section="search"><i class="fa fa-search"></i>Search Chats</li>
+      <li data-section="library"><i class="fa fa-book"></i>Library</li>
+      <li data-section="home"><i class="fa fa-home"></i>Home</li>
+      <li data-section="messages"><i class="fa fa-envelope"></i>Messages</li>
+      <li data-section="settings"><i class="fa fa-cog"></i>Settings</li>
+    </ul>
+  </nav>
+  <div class="profile-section" id="profileSection">
+    <div class="profile-info">
+      <span>Mantilla</span>
+      <small>Online</small>
+    </div>
+    <div class="profile-dropdown" id="profileDropdown">
+      <button id="settingsBtn"><i class="fa fa-cog"></i> Settings</button>
+      <button id="logoutBtn"><i class="fa fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <div class="chat-nav"></div>
+  <div class="chat-body" id="chatBody">Welcome to Aigpt!</div>
+  <form class="chat-input-section" id="chatForm">
+    <input type="text" id="chatInput" placeholder="Type your message..." autocomplete="off" required>
+    <button type="submit"><i class="fa fa-paper-plane"></i> Send</button>
+  </form>
+</main>
+
+
+
+<!-- Logout Modal -->
+<div class="modal" id="logoutModal">
+  <div class="modal-content">
+    <h3>Are you sure you want to logout?</h3>
+    <div class="modal-buttons">
+      <button class="yes-btn" id="confirmLogout">Yes</button>
+      <button class="cancel-btn" id="cancelLogout">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+  
+
+<!-- Scripts -->
+<script>
+const sidebar = document.getElementById('sidebar');
+const sidebarToggle = document.getElementById('sidebarToggle');
+const mainContent = document.querySelector('.main');
+let sidebarOpen = true;
+const chatBody = document.getElementById('chatBody');
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+
+sidebarToggle.addEventListener('click', () => {
+  sidebarOpen = !sidebarOpen;
+  sidebar.style.transform = sidebarOpen ? 'translateX(0)' : 'translateX(-260px)';
+  mainContent.style.marginLeft = sidebarOpen ? '260px' : '0';
+});
+function checkScreen() {
+  if(window.innerWidth<=700){sidebar.style.transform='translateX(-260px)'; mainContent.style.marginLeft='0'; sidebarOpen=false;}
+  else{sidebar.style.transform='translateX(0)'; mainContent.style.marginLeft='260px'; sidebarOpen=true;}
+}
+window.addEventListener('resize',checkScreen);
+window.addEventListener('DOMContentLoaded',checkScreen);
+
+document.querySelectorAll('.sidebar .menu li').forEach(item=>{
+  item.addEventListener('click',()=>{
+    document.querySelectorAll('.sidebar .menu li').forEach(i=>i.classList.remove('active'));
+    item.classList.add('active');
+    handleSection(item.dataset.section);
+  });
+});
+
+function handleSection(section){
+  chatBody.innerHTML='';
+  if(section==='newchat'){chatBody.textContent='Start a new chat!';}
+  else if(section==='search'){chatBody.innerHTML='<input type="text" placeholder="Search messages..." style="width:100%; padding:10px; border-radius:8px; border:1px solid #ccc;">';}
+  else if(section==='library'){
+    chatBody.innerHTML='<h3>Library Topics</h3><p>Click on any topic to start a conversation about it:</p>';
+    const topics = ['JavaScript Basics','HTML & CSS','Python Programming','Machine Learning','Data Science'];
+    topics.forEach(t=>{
+      const card=document.createElement('div');
+      card.className = 'topic-card';
+      card.textContent=t;
+      card.addEventListener('click', () => {
+        // When topic is clicked, simulate typing and show a relevant message
+        chatBody.innerHTML = '';
+        const typingIndicator=document.createElement('div');
+        typingIndicator.className='typing-indicator';
+        typingIndicator.innerHTML='<span></span><span></span><span></span>';
+        chatBody.appendChild(typingIndicator);
+        
+        setTimeout(()=>{
+          typingIndicator.remove();
+          addMessage('bot', 'I see youre interested in ${t}. What would you like to know about this topic?')
+        },1200);
+      });
+      chatBody.appendChild(card);
+    });
+  }
+  else if(section==='home'){
+    chatBody.innerHTML='<h3>Dashboard</h3><div class="home-dashboard"></div>';
+    const dashboard=document.querySelector('.home-dashboard');
+    const cards=[{title:'Chats',value:'12'},{title:'Messages',value:'5'},{title:'Tasks',value:'3'},{title:'Notifications',value:'7'}];
+    cards.forEach(c=>{
+      const card=document.createElement('div');
+      card.style.padding='14px 16px';
+      card.style.margin='6px 0';
+      card.style.background='#fff';
+      card.style.borderRadius='12px';
+      card.style.boxShadow='0 2px 8px rgba(0,0,0,0.08)';
+      card.innerHTML=`<h4>${c.title}</h4><p>${c.value}</p>`;
+      dashboard.appendChild(card);
+    });
+  }
+  else if(section==='messages'){
+    chatBody.innerHTML='<h3>Messages</h3>';
+    const messages=[
+      {sender:'Alice',preview:'Hey, how are you?',time:'10:20 AM'},
+      {sender:'Bob',preview:'Don\'t forget our meeting',time:'9:15 AM'},
+      {sender:'Charlie',preview:'Check this out!',time:'Yesterday'}
+    ];
+    messages.forEach(m=>{
+      const msg=document.createElement('div');
+      msg.style.padding='10px 14px';
+      msg.style.margin='6px 0';
+      msg.style.background='#fff';
+      msg.style.borderRadius='10px';
+      msg.style.boxShadow='0 2px 6px rgba(0,0,0,0.08)';
+      msg.innerHTML=`<strong>${m.sender}</strong><br>${m.preview}<div style="text-align:right; font-size:12px; color:#666;">${m.time}</div>`;
+      chatBody.appendChild(msg);
+    });
+  }
+  else if(section==='settings'){
+    chatBody.innerHTML='<h3>Settings</h3>';
+    const settings=[
+      {name:'Notifications',on:true},
+      {name:'Dark Mode',on:false},
+      {name:'Language',on:true}
+    ];
+    settings.forEach(s=>{
+      const item=document.createElement('div');
+      item.style.display='flex';
+      item.style.justifyContent='space-between';
+      item.style.alignItems='center';
+      item.style.padding='10px 0';
+      item.innerHTML=`<span>${s.name}</span><input type="checkbox"${s.on?' checked':''}>`;
+      chatBody.appendChild(item);
+    });
+  }
+}
+
+const profileSection = document.getElementById('profileSection');
+const profileDropdown = document.getElementById('profileDropdown');
+const settingsBtn = document.getElementById('settingsBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const logoutModal = document.getElementById('logoutModal');
+const confirmLogout = document.getElementById('confirmLogout');
+const cancelLogout = document.getElementById('cancelLogout');
+
+profileSection.addEventListener('click', (e) => {
+  e.stopPropagation();
+  profileDropdown.style.display = profileDropdown.style.display === 'flex' ? 'none' : 'flex';
+});
+document.addEventListener('click', () => {profileDropdown.style.display = 'none';});
+settingsBtn.addEventListener('click', () => {profileDropdown.style.display = 'none'; handleSection('settings');});
+logoutBtn.addEventListener('click',()=>{ profileDropdown.style.display = 'none'; logoutModal.style.display = 'flex'; });
+confirmLogout.addEventListener('click',()=>{ logoutModal.style.display = 'none'; chatBody.innerHTML='You have logged out!'; });
+cancelLogout.addEventListener('click',()=>{ logoutModal.style.display = 'none'; });
+
+chatForm.addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const userMsg = chatInput.value.trim();
+  if(!userMsg) return;
+  addMessage('user',userMsg);
+  chatInput.value='';
+  const typingIndicator=document.createElement('div');
+  typingIndicator.className='typing-indicator';
+  typingIndicator.innerHTML='<span></span><span></span><span></span>';
+  chatBody.appendChild(typingIndicator);
+  chatBody.scrollTop=chatBody.scrollHeight;
+  setTimeout(()=>{
+    typingIndicator.remove();
+    addMessage('bot',generateBotResponse(userMsg));
+  },1200);
+});
+function addMessage(sender,text){
+  const msgDiv=document.createElement('div');
+  msgDiv.className='chat-message '+sender;
+  msgDiv.textContent=text;
+  chatBody.appendChild(msgDiv);
+  chatBody.scrollTop=chatBody.scrollHeight;
+}
+function generateBotResponse(userInput){
+  const lower=userInput.toLowerCase();
+  if(lower.includes('hello')||lower.includes('hi')) return "Hello! How can I help you today?";
+  else if(lower.includes('bye')) return "Goodbye! Have a nice day.";
+  else if(lower.includes('help')) return "Sure! You can ask me anything.";
+  else return "This is a sample AI response to: \""+userInput+"\"";
+}
+</script>
+</body>
+</html>
